@@ -1,0 +1,5 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+# Everything else is Python standard library on purpose:
+# the scam-check brain, TwiML, Twilio signature check, outbound-call
+# trigger and the optional LLM clients use no third-party SDKs.

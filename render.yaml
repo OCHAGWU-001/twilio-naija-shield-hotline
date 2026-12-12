@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: naija-shield-hotline
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: CONVERSATION_LANGUAGE
+        value: en-US
+      - key: LLM_PROVIDER
+        value: none
+      - key: VALIDATE_TWILIO_SIGNATURE
+        value: "false"
