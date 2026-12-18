@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="720" viewBox="0 0 1400 720" font-family="monospace">
+<rect width="1400" height="720" fill="#0d1117"/>
+<text x="60" y="70" font-size="27" fill="#bedcc8">python3 simulate.py --demo</text>
+<g font-size="26">
+<text x="60" y="150" fill="#ffffff" font-weight="bold">Caller: your account will be blocked, click link, send OTP now</text>
+<text x="60" y="215" fill="#ff786e" font-weight="bold">Shield: [CRITICAL 95/100] Treat it as a scam. Risk score 95/100.</text>
+<text x="60" y="260" fill="#bedcc8">Red flags: asks for secret code; rushing/threatening; verify-link.</text>
+<text x="60" y="305" fill="#bedcc8">Safe step: do not click, delete, block the sender.</text>
+<text x="60" y="385" fill="#ffffff" font-weight="bold">Caller: pidgin — Abeg, dem say invest USDT, e go double,</text>
+<text x="60" y="430" fill="#ffffff" font-weight="bold">but I must pay withdrawal fee first</text>
+<text x="60" y="495" fill="#ffbe5a" font-weight="bold">Shield: [HIGH 65/100] This one be like scam. No act on top am.</text>
+<text x="60" y="540" fill="#bedcc8">Risk score na 65 over 100. No pay withdrawal fee — na the scam.</text>
+<text x="60" y="620" fill="#ffffff" font-weight="bold">Caller: I don send money</text>
+<text x="60" y="665" fill="#78e6a0" font-weight="bold">Shield: Call your bank now, ask reversal, screenshot evidence.</text>
+</g></svg>

@@ -38,12 +38,18 @@ call the number, describe or read out a suspicious crypto or bank
 message — in English or Nigerian Pidgin — and it:
 
 1. Scores the message 0–100 (LOW / MEDIUM / HIGH / CRITICAL) with an
-   11-rule red-flag engine tuned to Nigerian scam patterns: OTP/PIN/seed
-   -phrase requests, BVN/NIN harvesting, urgency and account-block
-   threats, double-your-money promises, pay-a-fee-before-withdrawal,
-   suspicious verify-links, bank/EFCC impersonation, airdrop and
-   wallet-connect lures, secrecy demands, WhatsApp/Telegram moves, and
-   job/loan advance-fee traps.
+   21-rule red-flag engine tuned to Nigerian scam patterns: OTP/PIN/seed-phrase requests, BVN/NIN harvesting, urgency and
+   account-block threats, double-your-money promises,
+   pay-a-fee-before-withdrawal, suspicious verify-links, bank/EFCC
+   impersonation, airdrop/wallet-connect lures, secrecy demands,
+   WhatsApp/Telegram moves, job/loan traps, safe-account transfers,
+   AnyDesk/screen-share, fake credit alerts, parcel/customs fees,
+   grant/palliative lures, family-emergency impersonation,
+   crypto-recovery scams, gift-card payment, romance-investment and
+   SIM/NIN-linking threats. Dangerous combinations (secret+pressure,
+   lure+fee) score extra; genuine bank warnings ("never share your
+   OTP") and legit OTP deliveries stay LOW — false positives destroy
+   trust, so the corpus tests pin both directions.
 2. Explains the top red flags in plain language, in the caller's
    language.
 3. Asks the question that matters — "Did you already click, send money,
@@ -55,7 +61,7 @@ message — in English or Nigerian Pidgin — and it:
    volunteers one, it warns them, doesn't echo or store it.
 
 Judges can call `+1 686-210-9362`, or trigger an outbound call, or use
-the no-phone fallback: `POST /simulate` on `https://naija-shield-hotline.vercel.app` / the CLI
+the no-phone fallback: `POST /simulate` on `https://twilio-naija-shield-hotline-production.up.railway.app` / the CLI
 simulator in the repo.
 
 ## How we built it
@@ -71,7 +77,7 @@ simulator in the repo.
   `/health`.
 - **Deterministic rule-engine brain** in pure stdlib Python — no SDKs,
   no keys needed — so the verdict is explainable, testable offline
-  (21 unittest tests), and identical in the phone call, the HTTP
+  (27 unittest tests), and identical in the phone call, the HTTP
   simulator and the CLI demo.
 - **Optional LLM polish** (OpenAI or Gemini over plain HTTPS, off by
   default): it may only rephrase the rule engine's verdict, its output
@@ -125,8 +131,8 @@ docker, openai (optional), gemini (optional)
 ## Try it out (Devpost links)
 
 - Repo: `https://github.com/OCHAGWU-001/twilio-naija-shield-hotline` (MIT licensed)
-- Live deployment: `https://naija-shield-hotline.vercel.app` — `GET /health`, `POST /simulate`
-- Call: `+1 686-210-9362` · Outbound trigger: `POST https://naija-shield-hotline.vercel.app/outbound`
+- Live deployment: `https://twilio-naija-shield-hotline-production.up.railway.app` — `GET /health`, `POST /simulate`
+- Call: `+1 686-210-9362` · Outbound trigger: `POST https://twilio-naija-shield-hotline-production.up.railway.app/outbound`
   with the judge admin token provided in the submission notes
 - Video demo: `<YOUTUBE URL>` (< 3 minutes)
 
@@ -142,7 +148,7 @@ docker, openai (optional), gemini (optional)
 2. Say **"pidgin"** (or press `1`) and try: *"Abeg, dem say make I
    invest USDT, e go double my money, but I must pay withdrawal fee
    first."*
-3. **No phone?** `curl -X POST https://naija-shield-hotline.vercel.app/simulate -H
+3. **No phone?** `curl -X POST https://twilio-naija-shield-hotline-production.up.railway.app/simulate -H
    'content-type: application/json' -d '{"message":"Send your seed
    phrase to claim the airdrop"}'` — or clone the repo and run
    `python3 simulate.py --demo`.
@@ -156,7 +162,7 @@ docker, openai (optional), gemini (optional)
 | 0:20–0:35 | "So I built a hotline you can call before you fall for it. English — or Pidgin." Dial the Twilio number on speaker. |
 | 0:35–1:20 | Live call, English: read the OTP message; agent gives CRITICAL verdict + red flags; answer "none"; agent: block and report. |
 | 1:20–2:00 | Say "pidgin". Read the double-your-USDT + withdrawal-fee lure; agent replies in Pidgin; answer "I don send money"; agent gives reversal/evidence steps. |
-| 2:00–2:35 | Screen: architecture (Twilio ConversationRelay → FastAPI websocket → rule-engine brain → optional LLM gloss). Flash `simulate.py --demo` and the 21 passing tests. "The verdict is deterministic and explainable — the LLM can only rephrase, and it can never ask for your PIN or OTP." |
+| 2:00–2:35 | Screen: architecture (Twilio ConversationRelay → FastAPI websocket → rule-engine brain → optional LLM gloss). Flash `simulate.py --demo` and the 27 passing tests. "The verdict is deterministic and explainable — the LLM can only rephrase, and it can never ask for your PIN or OTP." |
 | 2:35–2:55 | Close: "Naija Shield Hotline — stay sharp, stay safe. Repo and number are in the submission." |
 
 Record the call audio cleanly (speakerphone in a quiet room or a
@@ -167,7 +173,7 @@ the phone number on screen at the end.
 
 Twilio number → `POST /voice` (TwiML `<Connect><ConversationRelay>`) →
 `wss://…/ws` websocket → FastAPI handler → stdlib rule-engine brain
-(11 weighted red-flag rules, English/Pidgin, conversation state,
+(21 weighted red-flag rules, English/Pidgin, conversation state,
 follow-up remediation) → streamed sentence tokens back to
 ConversationRelay TTS. Optional OpenAI/Gemini rephrase layer with
 output safety filter and deterministic fallback. Same brain exposed via
@@ -179,10 +185,11 @@ output safety filter and deterministic fallback. Same brain exposed via
 
 - [x] Devpost account + join the Twilio Voice AI Hackathon
 - [x] Twilio $25 promo redeemed 18 Dec 2026, account Active, auto-recharge off
-- [x] Number +1 686-210-9362 bought $1.15/mo, webhook POST https://naija-shield-hotline.vercel.app/voice (repoint after websocket host deploy)
-- [ ] Deploy publicly (container host or ngrok for testing); set
-      `PUBLIC_BASE_URL` + Twilio env vars; test a real call end-to-end
-      (including Pidgin TTS intelligibility and DTMF)
+- [x] Number +1 686-210-9362 bought $1.15/mo, webhook repoint to Railway /voice pending real-call test
+- [x] Deployed on Railway (no card): https://twilio-naija-shield-hotline-production.up.railway.app
+      `/health` verified ok, PUBLIC_BASE_URL set
+- [ ] Repoint Twilio voice webhook to https://twilio-naija-shield-hotline-production.up.railway.app/voice
+      and test a real call end-to-end (Pidgin TTS + DTMF)
 - [x] Public GitHub repo https://github.com/OCHAGWU-001/twilio-naija-shield-hotline
 - [ ] Optional: LLM API key (OpenAI/Gemini) if you want the polish layer
       on for judging — the agent is fully functional without one

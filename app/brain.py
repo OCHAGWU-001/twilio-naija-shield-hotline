@@ -30,13 +30,38 @@ _PIDGIN_MARKERS = {
     "yawa", "japa", "kolo", "mumu", "wayo", "419", "baba", "chai",
     "e be like", "i dey", "you dey", "wetin be", "na im", "na him",
     "gbese", "palava", "tok", "yarn", "gist", "small small",
+    "dem say", "i don", "don send", "don click", "no send", "make you",
+    "wetin be that", "na scam", "be like scam", "my pikin", "send am",
+    "pay am", "click am", "for telegram", "for whatsapp", "guy man",
+    "no fall", "shine your eye", "use your head", "e go", "go block",
+    "don spoil", "wahala dey", "how market", "nothing spoil",
 }
+_STRONG_PIDGIN = {"abeg", "wetin", "wahala", "how far", "no wahala",
+                  "sharp sharp", "dem say", "na scam", "shine your eye"}
+
+_MISSPELLINGS = {
+    "acount": "account", "accunt": "account", "verfy": "verify",
+    "verifiy": "verify", "recieve": "receive", "seperate": "separate",
+    "withdrwal": "withdrawal", "withrawal": "withdrawal",
+    "guaranted": "guaranteed", "guarantee profit": "guaranteed profit",
+    "o t p": "otp", "p i n": "pin", "b v n": "bvn", "n i n": "nin",
+    "seedphrase": "seed phrase", "privatekey": "private key",
+}
+
+def normalize(text: str) -> str:
+    """Lowercase + fix common scam-message misspellings/spacing tricks."""
+    low = text.lower()
+    for wrong, right in _MISSPELLINGS.items():
+        low = low.replace(wrong, right)
+    return low
+
 
 
 def detect_language(text: str) -> str:
     """Return 'pidgin' or 'english'."""
-    low = f" {text.lower()} "
+    low = f" {normalize(text)} "
     hits = sum(1 for m in _PIDGIN_MARKERS if m in low)
+    hits += sum(1 for m in _STRONG_PIDGIN if m in low)  # strong = double
     # 'na' alone is weak (also a name fragment); require company.
     if re.search(r"\bna\b", low) and hits >= 1:
         hits += 1
@@ -137,11 +162,76 @@ RULES: tuple[Rule, ...] = (
        "impersonation"),
     Rule("job_loan_lure", 20, (
         r"\b(loan|job|work from home).{0,40}\b(no collateral|instant|guaranteed|registration fee|processing fee)\b",
-        r"\b(earn|make) .{0,15}(₦|naira|ngn)? ?\d[\d,]* ?(daily|per day|every day)\b.{0,30}\b(phone|task|like|share)\b",
+        r"\b(earn|make) .{0,15}(₦|naira|ngn)? ?\d[\d,]* ?(naira|ngn)? ?(daily|per day|every day)\b.{0,40}\b(phone|task|like|share)\b",
+        r"\b(registration|processing) fee\b.{0,40}\b(job|loan|earn|task|work)\b",
     ), "it dangles an easy loan or easy daily earnings, a classic advance-fee trap",
        "e dey dangle easy loan or easy daily money — na classic advance-fee trap be that",
        "job_loan"),
+    Rule("safe_account_transfer", 35, (
+        r"\b(move|transfer|send) .{0,30}\b(safe|secure|new) account\b",
+        r"\bmove money go (safe|secure) account\b",
+    ), "it tells you to move money to a 'safe account' — your bank will never do that; that account belongs to the scammer",
+       "e dey tell you make you move money go 'safe account' — your bank no go ever do that; na scammer account be that",
+       "impersonation"),
+    Rule("screen_share_remote", 45, (
+        r"\b(anydesk|teamviewer|screen ?share|share your screen|remote access)\b",
+        r"\b(download|install) .{0,25}\b(app|apk)\b.{0,40}\b(verify|bank|support|agent)\b",
+        r"\bdownload this (app|apk)\b",
+    ), "it wants screen-sharing or a strange app on your phone — that hands them your banking app",
+       "e wan screen-share or strange app for your phone — na so dem go take enter your banking app",
+       "otp_phishing"),
+    Rule("fake_alert_overpayment", 25, (
+        r"\b(credit alert|fake alert).{0,40}\b(refund|return|send back|overpay)",
+        r"\b(overpaid|overpayment|sent (you )?too much|mistake transfer)\b.{0,40}\b(refund|return|send back)\b",
+        r"\b(pos|agent).{0,30}\b(reversal|failed|declined).{0,40}\b(send|transfer|pay) (again|another)\b",
+    ), "it uses a fake credit alert or 'overpayment' story to make you refund money you never received",
+       "e dey use fake credit alert or 'overpayment' story make you refund money wey you never receive",
+       "bank"),
+    Rule("parcel_customs_fee", 25, (
+        r"\b(parcel|package|delivery|courier|customs).{0,50}\b(pay|fee|clearance|release|held|seized|stuck)\b",
+        r"\b(customs|ndlea) don (seize|hold)\b",
+    ), "it claims a parcel is held until you pay — couriers and customs do not collect release fees by transfer to a personal account",
+       "e dey claim say parcel dey held till you pay — courier and customs no dey collect release fee to personal account",
+       "impersonation"),
+    Rule("grant_palliative", 25, (
+        r"\b(federal government|fg|government|palliative|grant|empowerment).{0,50}\b(register|registration fee|pay|claim|disbursement)\b",
+        r"\b(n-?power|tradermoni|marketmoni).{0,40}\b(pay|fee|register|claim)\b",
+    ), "it dangles a government grant or palliative that needs a fee or registration payment — real grants do not charge you to receive them",
+       "e dey dangle government grant or palliative wey need fee — real grant no dey charge you before you receive am",
+       "job_loan"),
+    Rule("family_emergency", 25, (
+        r"\b(hi|hello) (mum|mom|mummy|dad|daddy|papa|mama)\b.{0,60}\b(new number|lost my phone|send|transfer|urgent)\b",
+        r"\bna me,? your (pikin|son|daughter|brother|sister)\b.{0,50}\b(new number|send|transfer)\b",
+        r"\b(this is|it'?s) (your )?(son|daughter|brother|sister)\b.{0,50}\b(new number|lost my phone|send money)\b",
+    ), "it pretends to be family on a new number asking for urgent money — call the old number or ask a question only family can answer",
+       "e dey pretend say na family for new number dey ask urgent money — call the old number or ask question wey only family fit answer",
+       "impersonation"),
+    Rule("recovery_scam", 25, (
+        r"\b(recover|recovery|retrieve) .{0,30}\b(bitcoin|btc|usdt|crypto|money|funds|account)\b.{0,40}\b(fee|pay|%)\b",
+        r"\bhack(er)? .{0,20}\b(recover|get back) .{0,20}\b(money|crypto|account)\b",
+    ), "it promises to recover lost crypto or money for a fee — recovery agents who charge upfront are a second scam",
+       "e dey promise say e go recover lost crypto or money for fee — recovery agent wey charge first na second scam",
+       "crypto"),
+    Rule("gift_card_payment", 25, (
+        r"\b(pay|buy|send) .{0,30}\b(gift ?card|steam card|itunes card|apple card|razer gold)\b",
+        r"\b(gift ?card|steam card).{0,30}\b(code|pin|photo|scratch)\b",
+    ), "it wants payment by gift card — no real company, bank or official is paid that way; the codes are untraceable",
+       "e wan payment by gift card — no real company, bank or official dey collect payment like that; the code no get trace",
+       "general"),
+    Rule("romance_investment", 20, (
+        r"\b(my love|darling|sweetheart|dear friend)\b.{0,80}\b(invest|trading|platform|usdt|bitcoin|profit)\b",
+        r"\b(online|met online|dating).{0,50}\b(invest|trading platform|mentor)\b",
+    ), "a sweet online stranger steering you to an investment platform is the classic pig-butchering pattern",
+       "sweet online stranger wey dey push you go investment platform — na classic pig-butchering pattern be that",
+       "investment"),
+    Rule("sim_swap_nin_link", 25, (
+        r"\b(sim|line|number).{0,30}\b(blocked|deactivated|link your nin|upgrade)\b.{0,40}\b(click|send|pay|dial)\b",
+        r"\blink your (nin|sim)\b.{0,30}\b(click|link|pay|fee)\b",
+    ), "it threatens your SIM or NIN linking to push a link or payment — use your network's official channel or office",
+       "e dey threaten your SIM or NIN linking make you click or pay — use your network official channel or office",
+       "otp_phishing"),
 )
+
 
 _CATEGORY_STEPS = {
     "crypto": [
@@ -220,22 +310,42 @@ class Verdict:
 
 def analyze_message(text: str, language: str = "english") -> Verdict:
     """Score a suspicious message. Pure function, no I/O."""
-    low = text.lower()
+    low = normalize(text)
     score = 0
-    flags: list[str] = []
+    weighted_flags: list[tuple[int, str]] = []
     matched: list[str] = []
     category_scores: dict[str, int] = {}
+    # A genuine bank warning ("never share your OTP, we will never ask")
+    # is protection, not a request — do not flag it as asks_secret unless
+    # it also directly asks the reader to send a code somewhere.
+    legit_warning = bool(re.search(
+        r"\b(never|do not|don'?t|no) (share|send|disclose|give)\b", low)
+        and re.search(r"\b(otp|pin|password|cvv|seed phrase)\b", low)
+        ) and not re.search(
+        r"\b(send|share|forward|enter) (the|your) (otp|code|pin|password)"
+        r" (to|for|now|here)\b", low)
     for rule in RULES:
+        if rule.name == "asks_secret" and legit_warning:
+            continue
         if any(re.search(p, low) for p in rule.patterns):
             score += rule.weight
             matched.append(rule.name)
-            flags.append(rule.flag_pidgin if language == "pidgin" else rule.flag_en)
+            weighted_flags.append(
+                (rule.weight, rule.flag_pidgin if language == "pidgin" else rule.flag_en))
             if rule.category != "general":
                 category_scores[rule.category] = (
                     category_scores.get(rule.category, 0) + rule.weight
                 )
     if re.search(r"\b(seed phrase|private key|wallet|airdrop|usdt|btc|bitcoin|eth|bnb|sol|crypto)\b", low):
         category_scores["crypto"] = category_scores.get("crypto", 0) + 46
+    # Dangerous combinations score extra: secret+pressure, lure+fee.
+    if "asks_secret" in matched and {"urgency_threat", "suspicious_link"} & set(matched):
+        score += 10
+    if "too_good" in matched and "pay_fee_first" in matched:
+        score += 10
+    if "impersonation" in matched and "safe_account_transfer" in matched:
+        score += 10
+    flags = [f for _, f in sorted(weighted_flags, key=lambda t: -t[0])]
     score = min(score, 100)
     if score >= 70:
         level = "CRITICAL"
@@ -257,9 +367,9 @@ def analyze_message(text: str, language: str = "english") -> Verdict:
 # --------------------------------------------------------------------------
 
 _SECRET_PATTERNS = (
-    re.compile(r"\b(my|the) (otp|pin|password|cvv|seed phrase|private key) is\b", re.I),
-    re.compile(r"\b\d{4,6}\b(?=.{0,20}\b(otp|code|pin)\b)", re.I),
-    re.compile(r"\b(otp|code|pin)\b.{0,20}\b\d{4,6}\b", re.I),
+    re.compile(r"\bmy (otp|pin|password|cvv|seed phrase|private key) is\b", re.I),
+    re.compile(r"\b\d{4,6}\b.{0,15}\bmy (otp|code|pin)\b", re.I),
+    re.compile(r"^\s*(the )?(otp|code|pin) is \d{4,6}\b", re.I),
 )
 
 
@@ -324,6 +434,9 @@ _LEVEL_PHRASE = {
 
 def _verdict_reply(verdict: Verdict, language: str) -> str:
     head = _LEVEL_PHRASE[language][verdict.level]
+    head += (f" Risk score {verdict.score} out of 100."
+             if language == "english"
+             else f" Risk score na {verdict.score} over 100.")
     if verdict.red_flags:
         intro = "Red flags: " if language == "english" else "Red flag dem: "
         # Voice-friendly: at most three flags per turn.

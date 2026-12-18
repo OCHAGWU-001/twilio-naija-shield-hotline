@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="760" viewBox="0 0 1600 760" font-family="sans-serif">
+<rect width="1600" height="760" fill="#0b2e20"/>
+<text x="60" y="80" font-size="44" font-weight="bold" fill="#ffd11a">NAIJA SHIELD HOTLINE — ARCHITECTURE</text>
+<text x="60" y="125" font-size="27" fill="#bedcc8">English / Nigerian Pidgin voice agent • Twilio Voice AI Hackathon, Track 1</text>
+<g font-size="25" fill="#ffffff" text-anchor="middle">
+<g><rect x="55" y="190" width="272" height="300" rx="24" fill="#124a32" stroke="#ffd11a" stroke-width="3"/><text x="191" y="255" font-weight="bold" fill="#ffd11a">CALLER</text><text x="191" y="340">Reads suspicious</text><text x="191" y="378">message aloud</text><text x="191" y="416">EN or Pidgin</text></g>
+<g><rect x="360" y="190" width="272" height="300" rx="24" fill="#124a32" stroke="#ffd11a" stroke-width="3"/><text x="496" y="255" font-weight="bold" fill="#ffd11a">TWILIO NUMBER</text><text x="496" y="340">+1 686-210-9362</text><text x="496" y="378">POST /voice</text><text x="496" y="416">TwiML Relay</text></g>
+<g><rect x="665" y="190" width="272" height="300" rx="24" fill="#124a32" stroke="#ffd11a" stroke-width="3"/><text x="801" y="255" font-weight="bold" fill="#ffd11a">FASTAPI /ws</text><text x="801" y="340">ConversationRelay</text><text x="801" y="378">websocket protocol</text><text x="801" y="416">barge-in + DTMF 1/2</text></g>
+<g><rect x="970" y="190" width="272" height="300" rx="24" fill="#124a32" stroke="#ffd11a" stroke-width="3"/><text x="1106" y="255" font-weight="bold" fill="#ffd11a">BRAIN brain.py</text><text x="1106" y="340">21 red-flag rules</text><text x="1106" y="378">risk score 0–100</text><text x="1106" y="416">EN/Pidgin steps</text></g>
+<g><rect x="1275" y="190" width="272" height="300" rx="24" fill="#124a32" stroke="#ffd11a" stroke-width="3"/><text x="1411" y="255" font-weight="bold" fill="#ffd11a">OPTIONAL LLM</text><text x="1411" y="340">Rephrase ONLY</text><text x="1411" y="378">output safety filter</text><text x="1411" y="416">deterministic fallback</text></g>
+</g>
+<g font-size="52" fill="#ffd11a" text-anchor="middle"><text x="343" y="355">›</text><text x="648" y="355">›</text><text x="953" y="355">›</text><text x="1258" y="355">›</text></g>
+<rect x="55" y="545" width="1490" height="160" rx="24" fill="#082218" stroke="#bedcc8" stroke-width="2"/>
+<g font-size="28" font-weight="bold" fill="#ffffff" text-anchor="middle">
+<text x="800" y="600">SAFETY BY DESIGN — never asks for PIN / OTP / password / seed phrase</text>
+<text x="800" y="645">volunteered secrets warned + redacted • no invented phone numbers</text>
+<text x="800" y="688">same brain via POST /simulate + CLI simulator</text></g>
+</svg>

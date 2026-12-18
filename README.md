@@ -24,6 +24,16 @@ python3 simulate.py --message "Double your USDT, guaranteed profit, pay withdraw
 python3 simulate.py            # interactive; say "pidgin" to switch language
 ```
 
+## Live demo
+
+- **Call:** +1 686-210-9362 (Twilio Voice AI Hackathon number)
+- **Live deployment:** https://twilio-naija-shield-hotline-production.up.railway.app — `GET /health`, `POST /simulate`
+- **Demo script:** [DEMO.md](DEMO.md) (< 3 minutes, exact lines)
+
+![Architecture](docs/assets/architecture.svg)
+
+![Simulator demo](docs/assets/demo.svg)
+
 ## How it works
 
 ```
@@ -36,13 +46,22 @@ Caller ──► Twilio number ──► POST /voice ──► TwiML <Connect><C
                                                       │
                               ┌───────────────────────┴───────────────────────┐
                               │  brain.py — deterministic rule engine        │
-                              │  11 red-flag rules · risk score 0–100 ·      │
+                              │  21 red-flag rules · risk score 0–100 ·      │
                               │  English/Pidgin · follow-up remediation      │
                               └───────────────────────┬───────────────────────┘
                                                       │ optional, off by default
                                         llm.py — OpenAI/Gemini rephrase only;
                                         verdict never changes; unsafe output
                                         is rejected; any failure falls back
+```
+
+```mermaid
+flowchart LR
+  Caller -->|calls| Twilio[Twilio number +1 686-210-9362]
+  Twilio -->|POST /voice TwiML| Relay[ConversationRelay]
+  Relay <-->|wss /ws JSON| FastAPI
+  FastAPI --> Brain[brain.py: 21 rules, EN/Pidgin]
+  Brain -.->|rephrase only| LLM[optional LLM + safety filter]
 ```
 
 - **`POST /voice`** returns TwiML handing the call to Twilio
@@ -52,11 +71,16 @@ Caller ──► Twilio number ──► POST /voice ──► TwiML <Connect><C
   `setup` / `prompt` / `interrupt` / `dtmf` in, streamed
   `{"type":"text","token":…,"last":…}` sentence tokens out, `{"type":"end"}`
   to hang up politely after goodbye.
-- **`app/brain.py`** is pure stdlib Python: an 11-rule weighted
+- **`app/brain.py`** is pure stdlib Python: an 21-rule weighted
   red-flag engine (asks-for-secret, BVN/NIN harvesting, urgency/threats,
   too-good-to-be-true, pay-a-fee-first, suspicious links, impersonation,
   crypto airdrop/wallet-connect lures, secrecy, off-platform moves,
-  job/loan lures), a 0–100 risk score, category-specific safe steps, and
+  job/loan lures, safe-account transfers, AnyDesk/screen-share,
+  fake credit alerts, parcel/customs fees, grant/palliative lures,
+  family-emergency impersonation, crypto-recovery scams, gift-card
+  payment, romance-investment and SIM/NIN-linking threats), a 0–100
+  risk score (spoken aloud, with combination bonuses for
+  secret+pressure and lure+fee patterns), category-specific safe steps, and
   a follow-up flow — *"Did you already click, send money, or share a
   code?"* — with tailored remediation for each answer.
 - **`POST /simulate`** runs the same brain over HTTP JSON, so judges (and
@@ -109,7 +133,7 @@ curl -X POST localhost:8000/simulate -H 'content-type: application/json' \
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v   # 21 tests, fully offline
+python3 -m unittest discover -s tests -v   # 27 tests, fully offline
 ```
 
 Core brain/TwiML/signature/LLM-fallback tests need **no FastAPI install**
@@ -142,4 +166,4 @@ SUBMISSION.md    Devpost copy, judge instructions, <3-min demo script
 MIT — see [LICENSE](LICENSE).
 
 ## Portfolio / status (Dec 2026)
-Twilio Voice AI Hackathon entry. Live USA number +1 686-210-9362, voice webhook configured; websocket host deploy + demo video in progress (see SUBMISSION.md / DEPLOY-WS.md). Skills: FastAPI, Twilio ConversationRelay, rule-based NLP/scam detection, English/Pidgin UX, safety-by-design.
+Twilio Voice AI Hackathon entry. Live USA number +1 686-210-9362; websocket host live on Railway (https://twilio-naija-shield-hotline-production.up.railway.app, /health verified); demo video in progress (see SUBMISSION.md / DEMO.md). Skills: FastAPI, Twilio ConversationRelay, rule-based NLP/scam detection, English/Pidgin UX, safety-by-design.
