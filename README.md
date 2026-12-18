@@ -140,3 +140,6 @@ SUBMISSION.md    Devpost copy, judge instructions, <3-min demo script
 ## Licence
 
 MIT — see [LICENSE](LICENSE).
+
+## Portfolio / status (Dec 2026)
+Twilio Voice AI Hackathon entry. Live USA number +1 686-210-9362, voice webhook configured; websocket host deploy + demo video in progress (see SUBMISSION.md / DEPLOY-WS.md). Skills: FastAPI, Twilio ConversationRelay, rule-based NLP/scam detection, English/Pidgin UX, safety-by-design.

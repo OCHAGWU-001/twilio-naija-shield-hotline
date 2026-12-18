@@ -54,8 +54,8 @@ message — in English or Nigerian Pidgin — and it:
 4. Never asks for a PIN, OTP, password or seed phrase. If a caller
    volunteers one, it warns them, doesn't echo or store it.
 
-Judges can call `<TWILIO NUMBER>`, or trigger an outbound call, or use
-the no-phone fallback: `POST /simulate` on `<DEPLOYED URL>` / the CLI
+Judges can call `+1 686-210-9362`, or trigger an outbound call, or use
+the no-phone fallback: `POST /simulate` on `https://naija-shield-hotline.vercel.app` / the CLI
 simulator in the repo.
 
 ## How we built it
@@ -124,9 +124,9 @@ docker, openai (optional), gemini (optional)
 
 ## Try it out (Devpost links)
 
-- Repo: `<PUBLIC GITHUB URL>` (MIT licensed)
-- Live deployment: `<DEPLOYED URL>` — `GET /health`, `POST /simulate`
-- Call: `<TWILIO NUMBER>` · Outbound trigger: `POST <DEPLOYED URL>/outbound`
+- Repo: `https://github.com/OCHAGWU-001/twilio-naija-shield-hotline` (MIT licensed)
+- Live deployment: `https://naija-shield-hotline.vercel.app` — `GET /health`, `POST /simulate`
+- Call: `+1 686-210-9362` · Outbound trigger: `POST https://naija-shield-hotline.vercel.app/outbound`
   with the judge admin token provided in the submission notes
 - Video demo: `<YOUTUBE URL>` (< 3 minutes)
 
@@ -134,7 +134,7 @@ docker, openai (optional), gemini (optional)
 
 ## Judge testing instructions
 
-1. **Call** `<TWILIO NUMBER>`. You'll hear the welcome greeting. Try:
+1. **Call** `+1 686-210-9362`. You'll hear the welcome greeting. Try:
    *"I got a message saying my account will be blocked within 24 hours
    and I should click a link and send the OTP."* Then answer the
    follow-up question (`none` / `I clicked` / `I sent money` /
@@ -142,7 +142,7 @@ docker, openai (optional), gemini (optional)
 2. Say **"pidgin"** (or press `1`) and try: *"Abeg, dem say make I
    invest USDT, e go double my money, but I must pay withdrawal fee
    first."*
-3. **No phone?** `curl -X POST <DEPLOYED URL>/simulate -H
+3. **No phone?** `curl -X POST https://naija-shield-hotline.vercel.app/simulate -H
    'content-type: application/json' -d '{"message":"Send your seed
    phrase to claim the airdrop"}'` — or clone the repo and run
    `python3 simulate.py --demo`.
@@ -177,16 +177,13 @@ output safety filter and deterministic fallback. Same brain exposed via
 
 ## Pre-submission checklist (blockers — need Isaac)
 
-- [ ] Devpost account + join the Twilio Voice AI Hackathon
-- [ ] Twilio account; **request the $25 promo code by 22 Jan 2027**
-      (ConversationRelay is not available on trial accounts — upgrade
-      with the promo credit)
-- [ ] Buy/assign a Twilio voice number; set voice webhook to
-      `POST https://<deployment>/voice`
+- [x] Devpost account + join the Twilio Voice AI Hackathon
+- [x] Twilio $25 promo redeemed 18 Dec 2026, account Active, auto-recharge off
+- [x] Number +1 686-210-9362 bought $1.15/mo, webhook POST https://naija-shield-hotline.vercel.app/voice (repoint after websocket host deploy)
 - [ ] Deploy publicly (container host or ngrok for testing); set
       `PUBLIC_BASE_URL` + Twilio env vars; test a real call end-to-end
       (including Pidgin TTS intelligibility and DTMF)
-- [ ] Public GitHub repo push (this folder is git-initialised + committed)
+- [x] Public GitHub repo https://github.com/OCHAGWU-001/twilio-naija-shield-hotline
 - [ ] Optional: LLM API key (OpenAI/Gemini) if you want the polish layer
       on for judging — the agent is fully functional without one
 - [ ] Record + upload the <3-minute YouTube demo (script above)
